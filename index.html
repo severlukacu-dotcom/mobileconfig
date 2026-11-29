@@ -3,614 +3,556 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Kho cấu hình iOS — tải và cài đặt cấu hình mobileconfig nhanh chóng.">
 <title>ConfigHub — iOS Profiles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
 :root {
-  color-scheme: dark;
-  --bg: #05070f;
-  --bg-elevated: #0b101c;
-  --surface: rgba(255,255,255,0.04);
-  --surface-hover: rgba(255,255,255,0.07);
-  --border: rgba(255,255,255,0.08);
-  --border-strong: rgba(255,255,255,0.14);
-  --text: #f4f6fb;
-  --text-secondary: #a8b3c9;
-  --muted: #7a869e;
-  --accent: #7aa2ff;
-  --accent-2: #5eead4;
-  --glow: rgba(122,162,255,0.35);
-  --radius: 20px;
-  --radius-sm: 14px;
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --bg: #000;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --border: #27272a;
+  --border-light: #3f3f46;
+  --text: #fafafa;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --blue: #3b82f6;
+  --blue-soft: rgba(59,130,246,0.15);
+  --green: #22c55e;
+  --radius: 16px;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
   font-family: var(--font);
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  line-height: 1.55;
   font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ambient background */
+/* subtle top glow */
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 500px;
+  background: radial-gradient(ellipse, rgba(59,130,246,0.12) 0%, transparent 70%);
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(80,120,255,0.18), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(45,180,170,0.12), transparent 50%),
-    radial-gradient(ellipse 50% 30% at 50% 100%, rgba(90,70,200,0.08), transparent 60%);
-  z-index: 0;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
-  opacity: 0.5;
   z-index: 0;
 }
 
-.wrap {
-  width: min(1080px, calc(100% - 40px));
+.container {
+  width: min(960px, calc(100% - 32px));
   margin: 0 auto;
   position: relative;
   z-index: 1;
 }
 
-/* Nav */
-.nav {
-  height: 72px;
+/* ─── NAV ─── */
+nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: 64px;
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
-  z-index: 20;
-  background: rgba(5,7,15,0.7);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: -0.4px;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 50;
 }
 .logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  text-decoration: none;
+}
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b82f6, #06b6d4);
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #8bb4ff, #4fd1c5);
-  color: #05070f;
-  box-shadow: 0 6px 24px var(--glow);
 }
-.logo svg { width: 18px; height: 18px; }
-.navtag {
-  font-size: 12px;
+.logo-mark svg { width: 14px; height: 14px; color: #fff; }
+.badge {
+  font-size: 11px;
   font-weight: 500;
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 6px 14px;
+  color: var(--text-3);
   background: var(--surface);
-  letter-spacing: 0.2px;
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
-/* Hero */
+/* ─── HERO ─── */
 .hero {
-  padding: 88px 0 56px;
+  padding: 80px 0 64px;
   text-align: center;
 }
-.eyebrow {
+.hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: #b4c8ff;
-  background: rgba(122,162,255,0.1);
-  border: 1px solid rgba(122,162,255,0.22);
-  padding: 7px 14px;
+  font-weight: 500;
+  color: #93c5fd;
+  background: var(--blue-soft);
+  border: 1px solid rgba(59,130,246,0.25);
+  padding: 5px 12px;
   border-radius: 999px;
+  margin-bottom: 28px;
 }
-.dot {
+.hero-badge .live {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #5eead4;
-  box-shadow: 0 0 10px #5eead4;
-  animation: pulse 2.4s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.85); }
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
 }
 h1 {
-  font-size: clamp(40px, 7.2vw, 64px);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -2.6px;
-  margin: 24px 0 18px;
+  font-size: clamp(36px, 6.5vw, 56px);
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.08;
+  margin-bottom: 16px;
 }
-.gradient {
-  background: linear-gradient(105deg, #ffffff 15%, #a8c4ff 50%, #6ee7d8 90%);
+h1 span {
+  background: linear-gradient(90deg, #60a5fa, #22d3ee);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.hero p {
-  max-width: 520px;
-  margin: 0 auto;
-  color: var(--text-secondary);
-  font-size: 16.5px;
+.hero-desc {
+  max-width: 460px;
+  margin: 0 auto 32px;
+  color: var(--text-2);
+  font-size: 16px;
   line-height: 1.65;
 }
-.actions {
+.hero-actions {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-top: 32px;
 }
 .btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 13px 22px;
-  border-radius: 14px;
-  font: 600 14px var(--font);
-  cursor: pointer;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font: 500 14px var(--font);
   text-decoration: none;
+  cursor: pointer;
   border: none;
-  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all 0.15s ease;
 }
-.btn:hover { transform: translateY(-2px); }
-.btn:active { transform: translateY(0); }
-.primary {
-  background: linear-gradient(120deg, #9bb8ff, #5eead4);
-  color: #05070f;
-  box-shadow: 0 8px 28px rgba(122,162,255,0.28), 0 2px 6px rgba(0,0,0,0.2);
+.btn-primary {
+  background: #fff;
+  color: #000;
 }
-.primary:hover {
-  box-shadow: 0 12px 36px rgba(122,162,255,0.38), 0 4px 10px rgba(0,0,0,0.25);
+.btn-primary:hover { background: #e4e4e7; }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+  border: 1px solid var(--border);
 }
-.secondary {
+.btn-ghost:hover {
   color: var(--text);
+  border-color: var(--border-light);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
 }
-.secondary:hover {
-  background: var(--surface-hover);
-  border-color: rgba(255,255,255,0.2);
-}
-.stats {
+
+.hero-stats {
   display: flex;
   justify-content: center;
-  gap: 40px;
-  margin-top: 40px;
+  gap: 48px;
+  margin-top: 48px;
   padding-top: 32px;
   border-top: 1px solid var(--border);
-  max-width: 420px;
+  max-width: 380px;
   margin-left: auto;
   margin-right: auto;
 }
-.stats > div {
-  text-align: center;
-}
-.stats strong {
+.stat strong {
   display: block;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  color: var(--text);
   letter-spacing: -0.5px;
-  margin-bottom: 2px;
+  color: var(--text);
 }
-.stats span {
+.stat span {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-3);
   font-weight: 500;
 }
 
-/* Section head */
-.section-head {
+/* ─── SECTION ─── */
+.section { padding-bottom: 48px; }
+.section-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin: 48px 0 20px;
+  margin-bottom: 20px;
 }
-.section-head h2 {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
+.section-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
 }
-.section-head p {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 13.5px;
+.section-header p {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-top: 2px;
 }
-.search-wrap {
+
+.search-box {
   position: relative;
 }
-.search-wrap svg {
+.search-box svg {
   position: absolute;
-  left: 13px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  color: var(--muted);
+  width: 15px;
+  height: 15px;
+  color: var(--text-3);
   pointer-events: none;
 }
-.search {
-  width: min(240px, 48vw);
-  padding: 11px 14px 11px 38px;
-  border-radius: 12px;
+.search-box input {
+  width: 220px;
+  padding: 9px 12px 9px 36px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font: 500 13.5px var(--font);
+  font: 400 13px var(--font);
   outline: none;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  transition: border-color 0.15s;
 }
-.search::placeholder { color: var(--muted); }
-.search:focus {
-  border-color: rgba(122,162,255,0.45);
-  background: rgba(255,255,255,0.06);
-  box-shadow: 0 0 0 3px rgba(122,162,255,0.12);
+.search-box input::placeholder { color: var(--text-3); }
+.search-box input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
 }
 
-/* Cards grid */
+/* ─── CARDS ─── */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
 }
 .card {
-  position: relative;
+  background: var(--surface);
   border: 1px solid var(--border);
-  background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border-radius: var(--radius);
-  padding: 22px;
-  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  overflow: hidden;
-}
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(145deg, rgba(255,255,255,0.12), transparent 40%, transparent 60%, rgba(94,234,212,0.08));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.28s;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
 .card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(122,162,255,0.25);
-  background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
-  box-shadow: 0 20px 50px rgba(0,0,0,0.35), 0 0 40px rgba(122,162,255,0.06);
+  border-color: var(--border-light);
+  background: var(--surface-2);
+  transform: translateY(-2px);
 }
-.card:hover::before { opacity: 1; }
-.cardtop {
+.card-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
 }
-.fileicon {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: linear-gradient(145deg, #1a2a4a, #163a42);
+.card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #1c1c1f;
+  border: 1px solid var(--border);
   display: grid;
   place-items: center;
-  color: #a8d4ff;
-  border: 1px solid rgba(255,255,255,0.06);
+  color: #60a5fa;
 }
-.fileicon svg { width: 20px; height: 20px; }
-.pill {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: #7ee8d4;
-  background: rgba(94,234,212,0.1);
-  border: 1px solid rgba(94,234,212,0.2);
-  padding: 5px 10px;
-  border-radius: 999px;
-  letter-spacing: 0.2px;
+.card-icon svg { width: 18px; height: 18px; }
+.card-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: #4ade80;
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.2);
+  padding: 3px 8px;
+  border-radius: 6px;
 }
 .card h3 {
-  font-size: 16.5px;
-  font-weight: 650;
-  margin: 18px 0 6px;
-  letter-spacing: -0.3px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  margin-bottom: 4px;
 }
-.desc {
-  color: var(--text-secondary);
-  font-size: 13.5px;
+.card .desc {
+  font-size: 13px;
+  color: var(--text-2);
   line-height: 1.5;
-  min-height: 40px;
+  flex: 1;
+  margin-bottom: 16px;
 }
-.meta {
+.card-meta {
   display: flex;
-  gap: 14px;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 500;
-  margin: 16px 0 18px;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-bottom: 14px;
 }
-.download {
+.card-btn {
   width: 100%;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(122,162,255,0.28);
-  background: rgba(122,162,255,0.1);
-  color: #c4d6ff;
-  font: 600 13.5px var(--font);
+  padding: 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: 500 13px var(--font);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.15s;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
-.download:hover {
-  background: rgba(122,162,255,0.18);
-  border-color: rgba(122,162,255,0.45);
-  color: #e0eaff;
+.card-btn:hover {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
 }
-.download:active { transform: scale(0.98); }
 
 .empty {
   grid-column: 1 / -1;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
-  padding: 56px 24px;
   text-align: center;
-  color: var(--muted);
-  background: var(--surface);
+  padding: 64px 24px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-3);
   font-size: 14px;
+  background: var(--surface);
 }
 
-/* Steps */
+/* ─── STEPS ─── */
 .steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin: 8px 0 0;
+  gap: 12px;
 }
 .step {
-  padding: 22px;
-  border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: border-color 0.2s, background 0.2s;
+  border-radius: var(--radius);
+  padding: 20px;
 }
-.step:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
-}
-.num {
-  width: 32px;
-  height: 32px;
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 600;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: rgba(122,162,255,0.12);
-  color: #b4c8ff;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.3px;
+  margin-bottom: 14px;
 }
 .step h3 {
-  font-size: 14.5px;
-  font-weight: 650;
-  margin: 14px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
   letter-spacing: -0.2px;
 }
 .step p {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-2);
   line-height: 1.55;
 }
 
-/* Notice */
+/* ─── NOTICE ─── */
 .notice {
-  margin: 36px 0 56px;
-  padding: 16px 20px;
-  border-radius: 16px;
-  background: rgba(245,196,107,0.06);
-  border: 1px solid rgba(245,196,107,0.18);
-  color: #e8d5b0;
+  margin: 40px 0 56px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(234,179,8,0.06);
+  border: 1px solid rgba(234,179,8,0.15);
+  color: #ca8a04;
   font-size: 13px;
   line-height: 1.6;
 }
-.notice strong { color: #ffe0a1; font-weight: 650; }
+.notice strong { color: #eab308; }
 
-/* Footer */
+/* ─── FOOTER ─── */
 footer {
   border-top: 1px solid var(--border);
-  padding: 24px 0 36px;
-  color: var(--muted);
-  font-size: 12.5px;
+  padding: 24px 0 40px;
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  font-size: 12px;
+  color: var(--text-3);
 }
 
-/* Toast */
+/* ─── TOAST ─── */
 .toast {
   position: fixed;
+  bottom: 24px;
   left: 50%;
-  bottom: 28px;
-  transform: translate(-50%, 16px);
-  opacity: 0;
-  background: #121a2c;
-  border: 1px solid var(--border-strong);
-  padding: 12px 20px;
-  border-radius: 14px;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
   color: var(--text);
-  font-size: 13.5px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
-  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 50;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  opacity: 0;
   pointer-events: none;
-  backdrop-filter: blur(12px);
+  transition: all 0.25s ease;
+  z-index: 100;
+  white-space: nowrap;
 }
 .toast.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateX(-50%) translateY(0);
 }
 
-/* Responsive */
-@media (max-width: 860px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
-  .hero { padding: 64px 0 44px; }
+/* ─── RESPONSIVE ─── */
+@media (max-width: 700px) {
+  .hero { padding: 56px 0 48px; }
+  .hero-stats { gap: 28px; }
   .steps { grid-template-columns: 1fr; }
+  .section-header { flex-direction: column; align-items: flex-start; }
+  .search-box input { width: 100%; }
+  footer { flex-direction: column; gap: 6px; }
 }
-@media (max-width: 560px) {
-  .wrap { width: min(100% - 28px, 1080px); }
-  .nav { height: 64px; }
-  .navtag { font-size: 11px; padding: 5px 11px; }
-  .hero { padding: 48px 0 36px; }
-  h1 { letter-spacing: -1.8px; }
-  .hero p { font-size: 15px; }
-  .stats { gap: 24px; }
-  .stats strong { font-size: 17px; }
-  .grid { grid-template-columns: 1fr; }
-  .section-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .search { width: 100%; }
-  .desc { min-height: 0; }
-  .card { padding: 18px; }
-  footer { flex-direction: column; gap: 8px; }
+@media (max-width: 400px) {
+  h1 { letter-spacing: -1.2px; }
+  .hero-stats { gap: 20px; }
+  .stat strong { font-size: 18px; }
 }
 </style>
 </head>
 <body>
-<header class="wrap nav">
-  <div class="brand">
-    <span class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
-        <path d="M14 3v6h5M9 14h6M9 18h6"/>
-      </svg>
-    </span>
-    ConfigHub
-  </div>
-  <span class="navtag">iOS Configuration Center</span>
-</header>
 
-<main class="wrap">
+<nav>
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;width:min(960px,calc(100% - 32px))">
+    <a href="#" class="logo">
+      <span class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+          <path d="M14 3v6h5"/>
+        </svg>
+      </span>
+      ConfigHub
+    </a>
+    <span class="badge">iOS Profiles</span>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- Hero -->
   <section class="hero">
-    <span class="eyebrow"><i class="dot"></i> Simple · Secure · iOS Ready</span>
-    <h1>Thiết lập iPhone<br><span class="gradient">theo cách của bạn.</span></h1>
-    <p>Khám phá và tải cấu hình iOS chỉ với một chạm. Chọn cấu hình phù hợp, tải về Safari và hoàn tất cài đặt trong Cài đặt.</p>
-    <div class="actions">
-      <a class="btn primary" href="#profiles">Khám phá cấu hình <span>↓</span></a>
-      <a class="btn secondary" href="#guide">Hướng dẫn cài đặt</a>
+    <div class="hero-badge"><span class="live"></span> Sẵn sàng cài đặt</div>
+    <h1>Cấu hình iPhone<br><span>một chạm.</span></h1>
+    <p class="hero-desc">Tải và cài đặt cấu hình mobileconfig nhanh chóng. Chọn profile phù hợp, mở Safari và hoàn tất trong Cài đặt.</p>
+    <div class="hero-actions">
+      <a href="#profiles" class="btn btn-primary">Xem cấu hình ↓</a>
+      <a href="#guide" class="btn btn-ghost">Hướng dẫn</a>
     </div>
-    <div class="stats">
-      <div><strong id="profileCount">0</strong><span>Cấu hình</span></div>
-      <div><strong>iOS / iPadOS</strong><span>Tương thích</span></div>
-      <div><strong>1 chạm</strong><span>Tải xuống</span></div>
+    <div class="hero-stats">
+      <div class="stat"><strong id="profileCount">0</strong><span>Cấu hình</span></div>
+      <div class="stat"><strong>iOS</strong><span>Tương thích</span></div>
+      <div class="stat"><strong>1 chạm</strong><span>Tải xuống</span></div>
     </div>
   </section>
 
-  <section id="profiles">
-    <div class="section-head">
+  <!-- Profiles -->
+  <section class="section" id="profiles">
+    <div class="section-header">
       <div>
         <h2>Thư viện cấu hình</h2>
-        <p>Chọn cấu hình bạn muốn tải về thiết bị.</p>
+        <p>Chọn cấu hình bạn muốn tải về thiết bị</p>
       </div>
-      <div class="search-wrap">
+      <div class="search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/>
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/>
         </svg>
-        <input id="search" class="search" placeholder="Tìm cấu hình..." aria-label="Tìm cấu hình">
+        <input id="search" type="search" placeholder="Tìm kiếm..." aria-label="Tìm cấu hình">
       </div>
     </div>
     <div class="grid" id="profileGrid"></div>
   </section>
 
-  <section id="guide">
-    <div class="section-head">
+  <!-- Guide -->
+  <section class="section" id="guide">
+    <div class="section-header">
       <div>
         <h2>Cách cài đặt</h2>
-        <p>Thực hiện vài bước đơn giản trên iPhone hoặc iPad.</p>
+        <p>Ba bước đơn giản trên iPhone hoặc iPad</p>
       </div>
     </div>
     <div class="steps">
-      <article class="step">
-        <span class="num">01</span>
+      <div class="step">
+        <div class="step-num">1</div>
         <h3>Chọn cấu hình</h3>
-        <p>Nhấn “Tải & Cài đặt” và cho phép Safari tải cấu hình về thiết bị.</p>
-      </article>
-      <article class="step">
-        <span class="num">02</span>
+        <p>Nhấn "Tải & Cài đặt" và cho phép Safari tải file về thiết bị.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
         <h3>Mở Cài đặt</h3>
-        <p>Vào Cài đặt. Chọn “Đã tải về hồ sơ” nếu mục này xuất hiện, hoặc mở Cài đặt chung → VPN & Quản lý thiết bị.</p>
-      </article>
-      <article class="step">
-        <span class="num">03</span>
-        <h3>Xác nhận cài đặt</h3>
-        <p>Mở hồ sơ, xem kỹ nội dung và nhà cung cấp, sau đó làm theo hướng dẫn của iOS.</p>
-      </article>
+        <p>Vào Cài đặt → Đã tải về hồ sơ, hoặc Cài đặt chung → VPN & Quản lý thiết bị.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Xác nhận</h3>
+        <p>Mở hồ sơ, kiểm tra nội dung và nhà cung cấp, sau đó xác nhận cài đặt.</p>
+      </div>
     </div>
   </section>
 
   <div class="notice">
-    <strong>Lưu ý bảo mật:</strong> Chỉ cài cấu hình từ nguồn bạn tin cậy. Hồ sơ cấu hình có thể thay đổi cài đặt mạng, chứng chỉ, VPN hoặc quyền quản lý thiết bị. Hãy đọc kỹ nội dung trước khi xác nhận. Website không thể tự cài đặt cấu hình mà không có sự đồng ý của bạn.
+    <strong>Lưu ý:</strong> Chỉ cài cấu hình từ nguồn bạn tin cậy. Hồ sơ có thể thay đổi mạng, chứng chỉ, VPN hoặc quyền quản lý thiết bị.
   </div>
+
 </main>
 
-<footer class="wrap">
-  <span>© <span id="year"></span> quocchienn. Built for iOS.</span>
-  <span>Designed with care · Mobile first</span>
+<footer class="container">
+  <span>© <span id="year"></span> quocchienn</span>
+  <span>Built for iOS</span>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 /*
-  THÊM CẤU HÌNH CHO WEBSITE:
+  THÊM CẤU HÌNH:
   1. Đặt file .mobileconfig vào thư mục profiles/
-  2. Push lên GitHub → GitHub Actions sẽ tự động cập nhật danh sách PROFILES bên dưới.
-  3. (Tùy chọn) Tạo file meta cùng tên .json để tùy chỉnh name, description, category.
+  2. Push lên GitHub → Actions tự cập nhật PROFILES
+  3. (Tùy chọn) Tạo file .json cùng tên để tùy chỉnh name/description/category
 */
 // AUTO-GENERATED-PROFILES-START
 const PROFILES = [
@@ -618,7 +560,7 @@ const PROFILES = [
 ];
 // AUTO-GENERATED-PROFILES-END
 
-const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg>';
+const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg>`;
 const grid = document.getElementById('profileGrid');
 const search = document.getElementById('search');
 
@@ -626,67 +568,59 @@ function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&': '&',
-    '<': '<',
-    '>': '>',
-    '"': '"',
-    "'": '&#39;'
-  }[c]));
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])
+  );
 }
 
 function render() {
-  const items = PROFILES;
   const q = search.value.trim().toLowerCase();
-  const filtered = items.filter(p =>
+  const list = PROFILES.filter(p =>
     (p.name + ' ' + p.description + ' ' + (p.category || '')).toLowerCase().includes(q)
   );
-  document.getElementById('profileCount').textContent = items.length;
+  document.getElementById('profileCount').textContent = PROFILES.length;
 
-  if (!filtered.length) {
-    grid.innerHTML = '<div class="empty">' +
-      (items.length
-        ? 'Không tìm thấy cấu hình phù hợp.'
-        : 'Chưa có cấu hình nào. Hãy thêm file .mobileconfig vào thư mục profiles/ trên GitHub.') +
-      '</div>';
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">${
+      PROFILES.length ? 'Không tìm thấy cấu hình phù hợp.' : 'Chưa có cấu hình. Thêm file .mobileconfig vào thư mục profiles/ trên GitHub.'
+    }</div>`;
     return;
   }
 
-  grid.innerHTML = filtered.map((p, i) => `
+  grid.innerHTML = list.map((p, i) => `
     <article class="card">
-      <div class="cardtop">
-        <span class="fileicon">${icon}</span>
-        <span class="pill">${escapeHTML(p.category || 'iOS Profile')}</span>
+      <div class="card-top">
+        <div class="card-icon">${icon}</div>
+        <span class="card-tag">${esc(p.category || 'iOS')}</span>
       </div>
-      <h3>${escapeHTML(p.name)}</h3>
-      <p class="desc">${escapeHTML(p.description || 'Cấu hình dành cho thiết bị iOS.')}</p>
-      <div class="meta">
-        <span>◈ ${escapeHTML(p.size || 'Mobileconfig')}</span>
-        <span>• .mobileconfig</span>
+      <h3>${esc(p.name)}</h3>
+      <p class="desc">${esc(p.description || 'Cấu hình dành cho thiết bị iOS.')}</p>
+      <div class="card-meta">
+        <span>${esc(p.size || '—')}</span>
+        <span>.mobileconfig</span>
       </div>
-      <button class="download" data-index="${i}">↓ &nbsp; Tải & Cài đặt</button>
+      <button class="card-btn" data-i="${i}">↓ Tải & Cài đặt</button>
     </article>
   `).join('');
 
-  grid.querySelectorAll('button').forEach(btn =>
-    btn.addEventListener('click', () => download(filtered[Number(btn.dataset.index)]))
-  );
-}
-
-function download(p) {
-  const a = document.createElement('a');
-  a.href = p.file;
-  a.download = p.filename || ((p.name || 'profile').replace(/[^a-z0-9-_]+/gi, '-') + '.mobileconfig');
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  toast('Đã yêu cầu tải cấu hình. Tiếp tục trong Cài đặt iOS.');
+  grid.querySelectorAll('.card-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = list[+btn.dataset.i];
+      const a = document.createElement('a');
+      a.href = p.file;
+      a.download = p.filename || (p.name.replace(/[^a-z0-9-_]+/gi, '-') + '.mobileconfig');
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('Đã tải cấu hình. Mở Cài đặt để tiếp tục.');
+    });
+  });
 }
 
 search.addEventListener('input', render);
