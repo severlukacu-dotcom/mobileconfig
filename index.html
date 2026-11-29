@@ -19,12 +19,11 @@ h1{font-size:clamp(38px,7vw,66px);line-height:1.04;letter-spacing:-2.8px;margin:
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:24px 0 17px}.section-head h2{font-size:22px;letter-spacing:-.6px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
 .search{width:min(260px,48vw);border:1px solid var(--line);background:#ffffff0a;border-radius:12px;padding:10px 13px;color:white;outline:none;font:inherit}.search:focus{border-color:#8eb5ff}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px;padding:19px;box-shadow:0 15px 45px #0002;transition:.22s}.card:hover{transform:translateY(-4px);border-color:#a9c5ff55}.cardtop{display:flex;justify-content:space-between;align-items:center}.fileicon{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#243e6a,#1a5963);display:grid;place-items:center;color:#a9d9ff}.fileicon svg{width:22px}.pill{font-size:10px;color:#91e5d2;background:#54d6b21a;border:1px solid #54d6b233;padding:5px 8px;border-radius:99px}.card h3{font-size:17px;margin:17px 0 5px}.desc{color:#9eacc5;font-size:13px;min-height:40px;margin:0}.meta{display:flex;gap:13px;color:#8291ad;font-size:11px;margin:15px 0}.download{width:100%;padding:11px;border-radius:12px;border:1px solid #8eafff55;background:#8eafff15;color:#c9d9ff;font-weight:700;cursor:pointer}.download:hover{background:#8eafff2b}.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:18px;padding:35px;text-align:center;color:var(--muted)}
-.upload{margin:24px 0 0;padding:22px;border:1px dashed #8eb5ff66;border-radius:20px;background:#8eb5ff08;display:flex;align-items:center;justify-content:space-between;gap:18px}.upload h3{margin:0 0 4px;font-size:16px}.upload p{margin:0;color:var(--muted);font-size:13px}.upload input{display:none}.uploadlabel{white-space:nowrap;cursor:pointer}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:42px 0}.step{padding:18px;border-radius:17px;background:#ffffff08;border:1px solid var(--line)}.num{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#8eb5ff20;color:#b9d0ff;font-weight:800;font-size:12px}.step h3{font-size:14px;margin:13px 0 5px}.step p{font-size:12px;color:var(--muted);margin:0}
 .notice{padding:15px 17px;border-radius:15px;background:#f5c46b10;border:1px solid #f5c46b35;color:#e9d7b4;font-size:12px;margin:25px 0 50px}.notice strong{color:#ffe0a1}
 footer{border-top:1px solid var(--line);padding:22px 0 32px;color:#7786a2;font-size:12px;display:flex;justify-content:space-between;gap:15px}
 .toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;background:#17243a;border:1px solid var(--line);padding:11px 16px;border-radius:12px;color:#eaf1ff;box-shadow:0 10px 35px #0007;transition:.25s;z-index:5;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:60px}.steps{grid-template-columns:1fr}.upload{align-items:flex-start;flex-direction:column}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:60px}.steps{grid-template-columns:1fr}}
 @media(max-width:520px){.wrap{width:min(100% - 28px,1120px)}.nav{height:66px}.navtag{font-size:11px}.hero{padding:53px 0 35px}h1{letter-spacing:-1.8px}.hero p{font-size:14px}.stats{gap:18px}.grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.search{width:100%}.desc{min-height:0}.card{padding:17px}footer{flex-direction:column}}
 </style>
 </head>
@@ -45,11 +44,6 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;color:#7786a2;font-s
   <section id="profiles">
     <div class="section-head"><div><h2>Thư viện cấu hình</h2><p>Chọn cấu hình bạn muốn tải về thiết bị.</p></div><input id="search" class="search" placeholder="Tìm cấu hình..." aria-label="Tìm cấu hình"></div>
     <div class="grid" id="profileGrid"></div>
-    <div class="upload">
-      <div><h3>Thêm cấu hình từ thiết bị</h3><p>Chọn file .mobileconfig để tạo nút tải và cài đặt ngay trên thiết bị này.</p></div>
-      <label class="btn secondary uploadlabel" for="fileInput">＋ Chọn file .mobileconfig</label>
-      <input id="fileInput" type="file" accept=".mobileconfig,application/x-apple-aspen-config">
-    </div>
   </section>
 
   <section id="guide">
@@ -66,42 +60,31 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;color:#7786a2;font-s
 <div class="toast" id="toast" role="status"></div>
 <script>
 /*
-  THÊM CẤU HÌNH CHO WEBSITE CÔNG KHAI:
+  THÊM CẤU HÌNH CHO WEBSITE:
   1. Đặt file .mobileconfig vào thư mục profiles/
-  2. Thêm một object vào mảng PROFILES bên dưới.
-  3. Đưa cả index.html và thư mục profiles lên cùng hosting (HTTPS).
+  2. Push lên GitHub → GitHub Actions sẽ tự động cập nhật danh sách PROFILES bên dưới.
+  3. (Tùy chọn) Tạo file meta cùng tên .json để tùy chỉnh name, description, category.
 */
+// AUTO-GENERATED-PROFILES-START
 const PROFILES = [
-  // Ví dụ:
-  // {name:"Wi-Fi Office", description:"Cấu hình kết nối Wi-Fi văn phòng.", file:"profiles/wifi-office.mobileconfig", size:"—", category:"Wi-Fi"}
 ];
+// AUTO-GENERATED-PROFILES-END
 const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg>';
 const grid=document.getElementById('profileGrid'), search=document.getElementById('search');
-let localFiles=[];
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]))}
 function render(){
- const items=[...PROFILES,...localFiles], q=search.value.trim().toLowerCase();
+ const items=PROFILES, q=search.value.trim().toLowerCase();
  const filtered=items.filter(p=>(p.name+' '+p.description+' '+(p.category||'')).toLowerCase().includes(q));
  document.getElementById('profileCount').textContent=items.length;
- if(!filtered.length){grid.innerHTML='<div class="empty">'+(items.length?'Không tìm thấy cấu hình phù hợp.':'Chưa có cấu hình nào. Hãy thêm file .mobileconfig hoặc cấu hình danh sách PROFILES trong index.html.')+'</div>';return}
+ if(!filtered.length){grid.innerHTML='<div class="empty">'+(items.length?'Không tìm thấy cấu hình phù hợp.':'Chưa có cấu hình nào. Hãy thêm file .mobileconfig vào thư mục profiles/ trên GitHub.')+'</div>';return}
  grid.innerHTML=filtered.map((p,i)=>`<article class="card"><div class="cardtop"><span class="fileicon">${icon}</span><span class="pill">${escapeHTML(p.category||'iOS Profile')}</span></div><h3>${escapeHTML(p.name)}</h3><p class="desc">${escapeHTML(p.description||'Cấu hình dành cho thiết bị iOS.')}</p><div class="meta"><span>◈ ${escapeHTML(p.size||'Mobileconfig')}</span><span>• .mobileconfig</span></div><button class="download" data-index="${i}">↓ &nbsp; Tải & Cài đặt</button></article>`).join('');
  grid.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>download(filtered[Number(btn.dataset.index)])));
 }
 function download(p){
- const a=document.createElement('a');a.href=p.url||p.file;a.download=p.filename||((p.name||'profile').replace(/[^a-z0-9-_]+/gi,'-')+'.mobileconfig');a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+ const a=document.createElement('a');a.href=p.file;a.download=p.filename||((p.name||'profile').replace(/[^a-z0-9-_]+/gi,'-')+'.mobileconfig');a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
  toast('Đã yêu cầu tải cấu hình. Tiếp tục trong Cài đặt iOS.');
 }
-document.getElementById('fileInput').addEventListener('change',e=>{
- [...e.target.files].forEach(file=>{
-   if(!file.name.toLowerCase().endsWith('.mobileconfig')){toast('Vui lòng chọn file .mobileconfig');return}
-   const url=URL.createObjectURL(file);
-   localFiles.push({name:file.name.replace(/\.mobileconfig$/i,''),description:'File được chọn trực tiếp từ thiết bị của bạn.',file:file.name,filename:file.name,size:formatSize(file.size),category:'Cá nhân',url});
- });
- render();e.target.value='';
- if(localFiles.length)toast('Đã thêm file vào danh sách trên thiết bị này.');
-});
-function formatSize(n){return n<1024? n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'}
 search.addEventListener('input',render);
 document.getElementById('year').textContent=new Date().getFullYear();
 render();
