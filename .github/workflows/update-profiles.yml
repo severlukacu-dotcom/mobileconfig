@@ -1,0 +1,103 @@
+name: Update Profiles List
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'profiles/**'
+      - '.github/workflows/update-profiles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate PROFILES array
+        id: generate
+        run: |
+          python3 << 'EOF'
+          import os, json, re
+          from pathlib import Path
+
+          profiles_dir = Path('profiles')
+          profiles = []
+
+          if profiles_dir.exists():
+              for f in sorted(profiles_dir.glob('*.mobileconfig')):
+                  name = f.stem
+                  # Optional meta JSON: profiles/name.json
+                  meta_path = f.with_suffix('.json')
+                  meta = {}
+                  if meta_path.exists():
+                      try:
+                          meta = json.loads(meta_path.read_text(encoding='utf-8'))
+                      except Exception:
+                          pass
+
+                  size_bytes = f.stat().st_size
+                  if size_bytes < 1024:
+                      size_str = f"{size_bytes} B"
+                  elif size_bytes < 1048576:
+                      size_str = f"{size_bytes/1024:.1f} KB"
+                  else:
+                      size_str = f"{size_bytes/1048576:.1f} MB"
+
+                  profiles.append({
+                      'name': meta.get('name', name),
+                      'description': meta.get('description', f'Cấu hình {name}'),
+                      'file': f'profiles/{f.name}',
+                      'filename': f.name,
+                      'size': size_str,
+                      'category': meta.get('category', 'iOS Profile')
+                  })
+
+          # Build JS array string
+          lines = ['const PROFILES = [']
+          for p in profiles:
+              # Escape for JS string
+              def esc(s):
+                  return s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+              lines.append(
+                  f'  {{name:"{esc(p["name"])}", description:"{esc(p["description"])}", '
+                  f'file:"{esc(p["file"])}", filename:"{esc(p["filename"])}", '
+                  f'size:"{esc(p["size"])}", category:"{esc(p["category"])}"}},'
+              )
+          lines.append('];')
+          js_block = '\n'.join(lines)
+
+          index_path = Path('index.html')
+          content = index_path.read_text(encoding='utf-8')
+
+          pattern = r'// AUTO-GENERATED-PROFILES-START\n.*?// AUTO-GENERATED-PROFILES-END'
+          replacement = f'// AUTO-GENERATED-PROFILES-START\n{js_block}\n// AUTO-GENERATED-PROFILES-END'
+
+          new_content, count = re.subn(pattern, replacement, content, flags=re.DOTALL)
+          if count == 0:
+              raise SystemExit('Could not find AUTO-GENERATED-PROFILES markers in index.html')
+
+          if new_content != content:
+              index_path.write_text(new_content, encoding='utf-8')
+              print(f'Updated index.html with {len(profiles)} profile(s)')
+              print('CHANGED=true')
+          else:
+              print('No changes needed')
+              print('CHANGED=false')
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet index.html; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore: auto-update PROFILES list from profiles/ folder"
+          git push
