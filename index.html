@@ -3,61 +3,608 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d1b">
+<meta name="theme-color" content="#05070f">
 <meta name="description" content="Kho cấu hình iOS — tải và cài đặt cấu hình mobileconfig nhanh chóng.">
 <title>ConfigHub — iOS Profiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#080d1b;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.13);--muted:#9aa8c4;--text:#f5f7ff;--blue:#82aaff;--cyan:#70e1ed}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#233b70 0,transparent 36%),radial-gradient(ellipse at 90% 30%,#173d4b 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
-.wrap{width:min(1120px,calc(100% - 36px));margin:auto;position:relative}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.4px}.logo{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#83aaff,#64e0df);color:#07101f;box-shadow:0 8px 28px #68b9ed44}.logo svg{width:21px}.navtag{color:#b7c4df;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:7px 12px;background:#ffffff08}
-.hero{padding:76px 0 46px;text-align:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #91b5ff40;background:#91b5ff12;color:#b9ceff;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:#6ee7b7;box-shadow:0 0 12px #6ee7b7}
-h1{font-size:clamp(38px,7vw,66px);line-height:1.04;letter-spacing:-2.8px;margin:22px 0 16px;font-weight:800}.gradient{background:linear-gradient(100deg,#fff 10%,#a8c4ff 55%,#80e5e7);background-clip:text;-webkit-background-clip:text;color:transparent}.hero p{max-width:610px;margin:0 auto;color:#aab7d0;font-size:16px}
-.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:27px}.btn{border:0;border-radius:13px;padding:12px 18px;font:700 14px inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:.2s}.btn:hover{transform:translateY(-2px)}.primary{background:linear-gradient(120deg,#9bbaff,#6edee2);color:#07111e;box-shadow:0 10px 30px #6bb8e533}.secondary{color:#e5edff;border:1px solid var(--line);background:#ffffff0b}
-.stats{display:flex;justify-content:center;gap:30px;margin-top:30px;color:#9eacc6;font-size:12px}.stats strong{color:#eaf0ff;font-size:14px;display:block}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:24px 0 17px}.section-head h2{font-size:22px;letter-spacing:-.6px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.search{width:min(260px,48vw);border:1px solid var(--line);background:#ffffff0a;border-radius:12px;padding:10px 13px;color:white;outline:none;font:inherit}.search:focus{border-color:#8eb5ff}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px;padding:19px;box-shadow:0 15px 45px #0002;transition:.22s}.card:hover{transform:translateY(-4px);border-color:#a9c5ff55}.cardtop{display:flex;justify-content:space-between;align-items:center}.fileicon{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#243e6a,#1a5963);display:grid;place-items:center;color:#a9d9ff}.fileicon svg{width:22px}.pill{font-size:10px;color:#91e5d2;background:#54d6b21a;border:1px solid #54d6b233;padding:5px 8px;border-radius:99px}.card h3{font-size:17px;margin:17px 0 5px}.desc{color:#9eacc5;font-size:13px;min-height:40px;margin:0}.meta{display:flex;gap:13px;color:#8291ad;font-size:11px;margin:15px 0}.download{width:100%;padding:11px;border-radius:12px;border:1px solid #8eafff55;background:#8eafff15;color:#c9d9ff;font-weight:700;cursor:pointer}.download:hover{background:#8eafff2b}.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:18px;padding:35px;text-align:center;color:var(--muted)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:42px 0}.step{padding:18px;border-radius:17px;background:#ffffff08;border:1px solid var(--line)}.num{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#8eb5ff20;color:#b9d0ff;font-weight:800;font-size:12px}.step h3{font-size:14px;margin:13px 0 5px}.step p{font-size:12px;color:var(--muted);margin:0}
-.notice{padding:15px 17px;border-radius:15px;background:#f5c46b10;border:1px solid #f5c46b35;color:#e9d7b4;font-size:12px;margin:25px 0 50px}.notice strong{color:#ffe0a1}
-footer{border-top:1px solid var(--line);padding:22px 0 32px;color:#7786a2;font-size:12px;display:flex;justify-content:space-between;gap:15px}
-.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;background:#17243a;border:1px solid var(--line);padding:11px 16px;border-radius:12px;color:#eaf1ff;box-shadow:0 10px 35px #0007;transition:.25s;z-index:5;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:60px}.steps{grid-template-columns:1fr}}
-@media(max-width:520px){.wrap{width:min(100% - 28px,1120px)}.nav{height:66px}.navtag{font-size:11px}.hero{padding:53px 0 35px}h1{letter-spacing:-1.8px}.hero p{font-size:14px}.stats{gap:18px}.grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.search{width:100%}.desc{min-height:0}.card{padding:17px}footer{flex-direction:column}}
+:root {
+  color-scheme: dark;
+  --bg: #05070f;
+  --bg-elevated: #0b101c;
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --text: #f4f6fb;
+  --text-secondary: #a8b3c9;
+  --muted: #7a869e;
+  --accent: #7aa2ff;
+  --accent-2: #5eead4;
+  --glow: rgba(122,162,255,0.35);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.55;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(80,120,255,0.18), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(45,180,170,0.12), transparent 50%),
+    radial-gradient(ellipse 50% 30% at 50% 100%, rgba(90,70,200,0.08), transparent 60%);
+  z-index: 0;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
+  opacity: 0.5;
+  z-index: 0;
+}
+
+.wrap {
+  width: min(1080px, calc(100% - 40px));
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Nav */
+.nav {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(5,7,15,0.7);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #8bb4ff, #4fd1c5);
+  color: #05070f;
+  box-shadow: 0 6px 24px var(--glow);
+}
+.logo svg { width: 18px; height: 18px; }
+.navtag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: var(--surface);
+  letter-spacing: 0.2px;
+}
+
+/* Hero */
+.hero {
+  padding: 88px 0 56px;
+  text-align: center;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #b4c8ff;
+  background: rgba(122,162,255,0.1);
+  border: 1px solid rgba(122,162,255,0.22);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5eead4;
+  box-shadow: 0 0 10px #5eead4;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+h1 {
+  font-size: clamp(40px, 7.2vw, 64px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2.6px;
+  margin: 24px 0 18px;
+}
+.gradient {
+  background: linear-gradient(105deg, #ffffff 15%, #a8c4ff 50%, #6ee7d8 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  max-width: 520px;
+  margin: 0 auto;
+  color: var(--text-secondary);
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 14px;
+  font: 600 14px var(--font);
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.primary {
+  background: linear-gradient(120deg, #9bb8ff, #5eead4);
+  color: #05070f;
+  box-shadow: 0 8px 28px rgba(122,162,255,0.28), 0 2px 6px rgba(0,0,0,0.2);
+}
+.primary:hover {
+  box-shadow: 0 12px 36px rgba(122,162,255,0.38), 0 4px 10px rgba(0,0,0,0.25);
+}
+.secondary {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+.secondary:hover {
+  background: var(--surface-hover);
+  border-color: rgba(255,255,255,0.2);
+}
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.stats > div {
+  text-align: center;
+}
+.stats strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 2px;
+}
+.stats span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Section head */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 48px 0 20px;
+}
+.section-head h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.section-head p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.search-wrap {
+  position: relative;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search {
+  width: min(240px, 48vw);
+  padding: 11px 14px 11px 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 500 13.5px var(--font);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.search::placeholder { color: var(--muted); }
+.search:focus {
+  border-color: rgba(122,162,255,0.45);
+  background: rgba(255,255,255,0.06);
+  box-shadow: 0 0 0 3px rgba(122,162,255,0.12);
+}
+
+/* Cards grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.card {
+  position: relative;
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.12), transparent 40%, transparent 60%, rgba(94,234,212,0.08));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+.card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(122,162,255,0.25);
+  background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35), 0 0 40px rgba(122,162,255,0.06);
+}
+.card:hover::before { opacity: 1; }
+.cardtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fileicon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #1a2a4a, #163a42);
+  display: grid;
+  place-items: center;
+  color: #a8d4ff;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.fileicon svg { width: 20px; height: 20px; }
+.pill {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #7ee8d4;
+  background: rgba(94,234,212,0.1);
+  border: 1px solid rgba(94,234,212,0.2);
+  padding: 5px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+}
+.card h3 {
+  font-size: 16.5px;
+  font-weight: 650;
+  margin: 18px 0 6px;
+  letter-spacing: -0.3px;
+}
+.desc {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.5;
+  min-height: 40px;
+}
+.meta {
+  display: flex;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  margin: 16px 0 18px;
+}
+.download {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(122,162,255,0.28);
+  background: rgba(122,162,255,0.1);
+  color: #c4d6ff;
+  font: 600 13.5px var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.download:hover {
+  background: rgba(122,162,255,0.18);
+  border-color: rgba(122,162,255,0.45);
+  color: #e0eaff;
+}
+.download:active { transform: scale(0.98); }
+
+.empty {
+  grid-column: 1 / -1;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+/* Steps */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 8px 0 0;
+}
+.step {
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, background 0.2s;
+}
+.step:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+.num {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(122,162,255,0.12);
+  color: #b4c8ff;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+.step h3 {
+  font-size: 14.5px;
+  font-weight: 650;
+  margin: 14px 0 6px;
+  letter-spacing: -0.2px;
+}
+.step p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Notice */
+.notice {
+  margin: 36px 0 56px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(245,196,107,0.06);
+  border: 1px solid rgba(245,196,107,0.18);
+  color: #e8d5b0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.notice strong { color: #ffe0a1; font-weight: 650; }
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 0 36px;
+  color: var(--muted);
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  background: #121a2c;
+  border: 1px solid var(--border-strong);
+  padding: 12px 20px;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 50;
+  pointer-events: none;
+  backdrop-filter: blur(12px);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .hero { padding: 64px 0 44px; }
+  .steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .wrap { width: min(100% - 28px, 1080px); }
+  .nav { height: 64px; }
+  .navtag { font-size: 11px; padding: 5px 11px; }
+  .hero { padding: 48px 0 36px; }
+  h1 { letter-spacing: -1.8px; }
+  .hero p { font-size: 15px; }
+  .stats { gap: 24px; }
+  .stats strong { font-size: 17px; }
+  .grid { grid-template-columns: 1fr; }
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .search { width: 100%; }
+  .desc { min-height: 0; }
+  .card { padding: 18px; }
+  footer { flex-direction: column; gap: 8px; }
+}
 </style>
 </head>
 <body>
 <header class="wrap nav">
-  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg></span>ConfigHub</div>
+  <div class="brand">
+    <span class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+        <path d="M14 3v6h5M9 14h6M9 18h6"/>
+      </svg>
+    </span>
+    ConfigHub
+  </div>
   <span class="navtag">iOS Configuration Center</span>
 </header>
+
 <main class="wrap">
   <section class="hero">
     <span class="eyebrow"><i class="dot"></i> Simple · Secure · iOS Ready</span>
     <h1>Thiết lập iPhone<br><span class="gradient">theo cách của bạn.</span></h1>
     <p>Khám phá và tải cấu hình iOS chỉ với một chạm. Chọn cấu hình phù hợp, tải về Safari và hoàn tất cài đặt trong Cài đặt.</p>
-    <div class="actions"><a class="btn primary" href="#profiles">Khám phá cấu hình <span>↓</span></a><a class="btn secondary" href="#guide">Hướng dẫn cài đặt</a></div>
-    <div class="stats"><div><strong id="profileCount">0</strong>Cấu hình</div><div><strong>iOS / iPadOS</strong>Tương thích</div><div><strong>1 chạm</strong>Tải xuống</div></div>
+    <div class="actions">
+      <a class="btn primary" href="#profiles">Khám phá cấu hình <span>↓</span></a>
+      <a class="btn secondary" href="#guide">Hướng dẫn cài đặt</a>
+    </div>
+    <div class="stats">
+      <div><strong id="profileCount">0</strong><span>Cấu hình</span></div>
+      <div><strong>iOS / iPadOS</strong><span>Tương thích</span></div>
+      <div><strong>1 chạm</strong><span>Tải xuống</span></div>
+    </div>
   </section>
 
   <section id="profiles">
-    <div class="section-head"><div><h2>Thư viện cấu hình</h2><p>Chọn cấu hình bạn muốn tải về thiết bị.</p></div><input id="search" class="search" placeholder="Tìm cấu hình..." aria-label="Tìm cấu hình"></div>
+    <div class="section-head">
+      <div>
+        <h2>Thư viện cấu hình</h2>
+        <p>Chọn cấu hình bạn muốn tải về thiết bị.</p>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/>
+        </svg>
+        <input id="search" class="search" placeholder="Tìm cấu hình..." aria-label="Tìm cấu hình">
+      </div>
+    </div>
     <div class="grid" id="profileGrid"></div>
   </section>
 
   <section id="guide">
-    <div class="section-head"><div><h2>Cách cài đặt</h2><p>Thực hiện vài bước đơn giản trên iPhone hoặc iPad.</p></div></div>
+    <div class="section-head">
+      <div>
+        <h2>Cách cài đặt</h2>
+        <p>Thực hiện vài bước đơn giản trên iPhone hoặc iPad.</p>
+      </div>
+    </div>
     <div class="steps">
-      <article class="step"><span class="num">01</span><h3>Chọn cấu hình</h3><p>Nhấn “Tải & Cài đặt” và cho phép Safari tải cấu hình về thiết bị.</p></article>
-      <article class="step"><span class="num">02</span><h3>Mở Cài đặt</h3><p>Vào Cài đặt. Chọn “Đã tải về hồ sơ” nếu mục này xuất hiện, hoặc mở Cài đặt chung → VPN & Quản lý thiết bị.</p></article>
-      <article class="step"><span class="num">03</span><h3>Xác nhận cài đặt</h3><p>Mở hồ sơ, xem kỹ nội dung và nhà cung cấp, sau đó làm theo hướng dẫn của iOS.</p></article>
+      <article class="step">
+        <span class="num">01</span>
+        <h3>Chọn cấu hình</h3>
+        <p>Nhấn “Tải & Cài đặt” và cho phép Safari tải cấu hình về thiết bị.</p>
+      </article>
+      <article class="step">
+        <span class="num">02</span>
+        <h3>Mở Cài đặt</h3>
+        <p>Vào Cài đặt. Chọn “Đã tải về hồ sơ” nếu mục này xuất hiện, hoặc mở Cài đặt chung → VPN & Quản lý thiết bị.</p>
+      </article>
+      <article class="step">
+        <span class="num">03</span>
+        <h3>Xác nhận cài đặt</h3>
+        <p>Mở hồ sơ, xem kỹ nội dung và nhà cung cấp, sau đó làm theo hướng dẫn của iOS.</p>
+      </article>
     </div>
   </section>
-  <div class="notice"><strong>Lưu ý bảo mật:</strong> Chỉ cài cấu hình từ nguồn bạn tin cậy. Hồ sơ cấu hình có thể thay đổi cài đặt mạng, chứng chỉ, VPN hoặc quyền quản lý thiết bị. Hãy đọc kỹ nội dung trước khi xác nhận. Website không thể tự cài đặt cấu hình mà không có sự đồng ý của bạn.</div>
+
+  <div class="notice">
+    <strong>Lưu ý bảo mật:</strong> Chỉ cài cấu hình từ nguồn bạn tin cậy. Hồ sơ cấu hình có thể thay đổi cài đặt mạng, chứng chỉ, VPN hoặc quyền quản lý thiết bị. Hãy đọc kỹ nội dung trước khi xác nhận. Website không thể tự cài đặt cấu hình mà không có sự đồng ý của bạn.
+  </div>
 </main>
-<footer class="wrap"><span>© <span id="year"></span> quocchienn. Built for iOS.</span><span>Designed with care · Mobile first</span></footer>
+
+<footer class="wrap">
+  <span>© <span id="year"></span> quocchienn. Built for iOS.</span>
+  <span>Designed with care · Mobile first</span>
+</footer>
+
 <div class="toast" id="toast" role="status"></div>
+
 <script>
 /*
   THÊM CẤU HÌNH CHO WEBSITE:
@@ -70,24 +617,80 @@ const PROFILES = [
   {name:"Block My iPhone", description:"Cấu hình Block My iPhone", file:"profiles/Block My iPhone.mobileconfig", filename:"Block My iPhone.mobileconfig", size:"7.5 KB", category:"iOS Profile"},
 ];
 // AUTO-GENERATED-PROFILES-END
-const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg>';
-const grid=document.getElementById('profileGrid'), search=document.getElementById('search');
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]))}
-function render(){
- const items=PROFILES, q=search.value.trim().toLowerCase();
- const filtered=items.filter(p=>(p.name+' '+p.description+' '+(p.category||'')).toLowerCase().includes(q));
- document.getElementById('profileCount').textContent=items.length;
- if(!filtered.length){grid.innerHTML='<div class="empty">'+(items.length?'Không tìm thấy cấu hình phù hợp.':'Chưa có cấu hình nào. Hãy thêm file .mobileconfig vào thư mục profiles/ trên GitHub.')+'</div>';return}
- grid.innerHTML=filtered.map((p,i)=>`<article class="card"><div class="cardtop"><span class="fileicon">${icon}</span><span class="pill">${escapeHTML(p.category||'iOS Profile')}</span></div><h3>${escapeHTML(p.name)}</h3><p class="desc">${escapeHTML(p.description||'Cấu hình dành cho thiết bị iOS.')}</p><div class="meta"><span>◈ ${escapeHTML(p.size||'Mobileconfig')}</span><span>• .mobileconfig</span></div><button class="download" data-index="${i}">↓ &nbsp; Tải & Cài đặt</button></article>`).join('');
- grid.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>download(filtered[Number(btn.dataset.index)])));
+
+const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6M9 18h6"/></svg>';
+const grid = document.getElementById('profileGrid');
+const search = document.getElementById('search');
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
-function download(p){
- const a=document.createElement('a');a.href=p.file;a.download=p.filename||((p.name||'profile').replace(/[^a-z0-9-_]+/gi,'-')+'.mobileconfig');a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
- toast('Đã yêu cầu tải cấu hình. Tiếp tục trong Cài đặt iOS.');
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&',
+    '<': '<',
+    '>': '>',
+    '"': '"',
+    "'": '&#39;'
+  }[c]));
 }
-search.addEventListener('input',render);
-document.getElementById('year').textContent=new Date().getFullYear();
+
+function render() {
+  const items = PROFILES;
+  const q = search.value.trim().toLowerCase();
+  const filtered = items.filter(p =>
+    (p.name + ' ' + p.description + ' ' + (p.category || '')).toLowerCase().includes(q)
+  );
+  document.getElementById('profileCount').textContent = items.length;
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty">' +
+      (items.length
+        ? 'Không tìm thấy cấu hình phù hợp.'
+        : 'Chưa có cấu hình nào. Hãy thêm file .mobileconfig vào thư mục profiles/ trên GitHub.') +
+      '</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map((p, i) => `
+    <article class="card">
+      <div class="cardtop">
+        <span class="fileicon">${icon}</span>
+        <span class="pill">${escapeHTML(p.category || 'iOS Profile')}</span>
+      </div>
+      <h3>${escapeHTML(p.name)}</h3>
+      <p class="desc">${escapeHTML(p.description || 'Cấu hình dành cho thiết bị iOS.')}</p>
+      <div class="meta">
+        <span>◈ ${escapeHTML(p.size || 'Mobileconfig')}</span>
+        <span>• .mobileconfig</span>
+      </div>
+      <button class="download" data-index="${i}">↓ &nbsp; Tải & Cài đặt</button>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('button').forEach(btn =>
+    btn.addEventListener('click', () => download(filtered[Number(btn.dataset.index)]))
+  );
+}
+
+function download(p) {
+  const a = document.createElement('a');
+  a.href = p.file;
+  a.download = p.filename || ((p.name || 'profile').replace(/[^a-z0-9-_]+/gi, '-') + '.mobileconfig');
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast('Đã yêu cầu tải cấu hình. Tiếp tục trong Cài đặt iOS.');
+}
+
+search.addEventListener('input', render);
+document.getElementById('year').textContent = new Date().getFullYear();
 render();
 </script>
 </body>
